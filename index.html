@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <title>ICEMAN BOT — Live Dashboard</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d18;--panel:#111c2d;--panel2:#152238;--line:#26364d;--muted:#91a5bf;--blue:#64caff;--green:#43d995}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#173453 0,transparent 45%),var(--bg);color:#f4f8ff;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .wrap{width:min(1050px,calc(100% - 32px));margin:0 auto;padding:26px 0 40px}.top{display:flex;align-items:center;gap:13px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#173a5d,#102036);display:grid;place-items:center;color:var(--blue);font-size:26px;box-shadow:0 8px 30px #0005}.brand{font-weight:800;letter-spacing:.08em;font-size:18px}.sub{color:var(--muted);font-size:12px}.pill{margin-left:auto;border:1px solid #31516b;background:#102a3c;color:#8fd9ff;border-radius:99px;padding:6px 11px;font-size:11px;letter-spacing:.08em}
+    h1{font-size:clamp(27px,5vw,38px);line-height:1.12;margin:0 0 8px}h1 span{color:var(--blue)}.intro{color:var(--muted);margin:0 0 24px}.status{background:linear-gradient(110deg,#102b23,#10231f);border:1px solid #245b43;border-radius:17px;padding:17px 18px;display:flex;align-items:center;gap:13px;margin-bottom:17px}.dot{width:11px;height:11px;border-radius:50%;background:#65758a;box-shadow:0 0 0 5px #ffffff0a}.dot.on{background:var(--green);box-shadow:0 0 0 5px #43d99520,0 0 18px #43d99599}.status-title{font-weight:750}.status-note{font-size:12px;color:#9ab6a9}.status-label{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.1em;color:#9baec2}.status-label.on{color:var(--green)}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:17px;min-height:125px}.card .icon{font-size:20px;color:var(--blue)}.num{font-size:clamp(27px,4vw,34px);font-weight:800;letter-spacing:-.04em;margin:7px 0 0;font-variant-numeric:tabular-nums}.label{font-size:12px;color:var(--muted)}.section{margin-top:27px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section h2{font-size:17px;margin:0}.live{font-size:11px;color:var(--green);display:flex;align-items:center;gap:7px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}.row+.row{border-top:1px solid #26364d}.key{color:var(--muted);font-size:13px}.value{font-size:13px;font-weight:650;text-align:right}.hint{color:var(--muted);font-size:12px;margin:12px 0 0}.footer{color:#71849d;font-size:11px;text-align:center;margin-top:27px}.error{color:#ffb0a7}.loading{opacity:.65}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.wrap{padding-top:19px}.status{padding:14px}.card{min-height:115px}}@media(max-width:390px){.grid{gap:9px}.card{padding:13px}.pill{font-size:9px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="logo">☠️</div>
+      <div><div class="brand">ICEMAN BOT</div><div class="sub">Official Telegram monitoring dashboard</div></div>
+      <div class="pill">LIVE MONITOR</div>
+    </header>
+    <h1>Bot <span>overview</span></h1>
+    <p class="intro">Live service health and Telegram usage statistics.</p>
+
+    <section class="status" aria-live="polite">
+      <div class="dot" id="statusDot"></div>
+      <div><div class="status-title">TELEGRAM BOT STATUS</div><div class="status-note" id="statusNote">Checking connection…</div></div>
+      <div class="status-label" id="statusLabel">CHECKING</div>
+    </section>
+
+    <section class="grid" aria-label="Usage statistics">
+      <article class="card"><div class="icon">♙</div><div class="num" id="totalUsers">—</div><div class="label">Total users</div></article>
+      <article class="card"><div class="icon">●</div><div class="num" id="activeUsers">—</div><div class="label">Recently active users</div></article>
+      <article class="card"><div class="icon">◌</div><div class="num" id="inactiveUsers">—</div><div class="label">Inactive users</div></article>
+      <article class="card"><div class="icon">▤</div><div class="num" id="messages">—</div><div class="label">Messages received</div></article>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Service information</h2><span class="live">AUTO REFRESH</span></div>
+      <div class="panel">
+        <div class="row"><span class="key">AI provider</span><span class="value" id="provider">—</span></div>
+        <div class="row"><span class="key">Commands used</span><span class="value" id="commands">—</span></div>
+        <div class="row"><span class="key">Bot uptime</span><span class="value" id="uptime">—</span></div>
+        <div class="row"><span class="key">Last Telegram activity</span><span class="value" id="lastActivity">—</span></div>
+        <div class="row"><span class="key">Activity window</span><span class="value" id="window">—</span></div>
+        <div class="row"><span class="key">Dashboard connection</span><span class="value" id="dashboardConnection">Connecting…</span></div>
+        <p class="hint" id="hint">Active means the user sent a message within the activity window. Telegram does not expose users’ actual online presence to bots.</p>
+      </div>
+    </section>
+    <footer class="footer">ICEMAN BOT · Telegram is the main AI chat platform · Dashboard refreshes every 10 seconds</footer>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const number = n => Number(n || 0).toLocaleString();
+    function duration(seconds){if(seconds==null)return "—";let d=Math.floor(seconds/86400),h=Math.floor(seconds%86400/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return (d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s"}
+    function time(value){if(!value)return "No messages yet";const date=new Date(value);return isNaN(date)?"—":date.toLocaleString()}
+    async function refresh(){
+      try{
+        const response=await fetch("/api/dashboard",{cache:"no-store"});
+        if(response.status===401){$("dashboardConnection").textContent="Authentication required";$("hint").textContent="Sign in with the dashboard username and password configured in Render.";return}
+        if(!response.ok)throw new Error("Dashboard endpoint returned "+response.status);
+        const d=await response.json();
+        $("statusDot").className="dot"+(d.botOnline?" on":"");
+        $("statusLabel").className="status-label"+(d.botOnline?" on":"");
+        $("statusLabel").textContent=d.botOnline?"ONLINE":"OFFLINE";
+        $("statusNote").textContent=d.botOnline?"Telegram polling is connected":"Telegram connection is not currently confirmed";
+        $("totalUsers").textContent=number(d.totalUsers);
+        $("activeUsers").textContent=number(d.activeUsers);
+        $("inactiveUsers").textContent=number(d.inactiveUsers);
+        $("messages").textContent=number(d.messagesReceived);
+        $("provider").textContent=(d.provider||"—").toUpperCase();
+        $("commands").textContent=number(d.commandsUsed);
+        $("uptime").textContent=duration(d.uptimeSeconds);
+        $("lastActivity").textContent=time(d.lastUpdateAt);
+        $("window").textContent=number(d.activeWindowMinutes)+" minutes";
+        $("dashboardConnection").textContent="Connected";
+        $("hint").textContent=d.lastError?"Telegram error: "+d.lastError:"Active means a user sent a message within the last "+d.activeWindowMinutes+" minutes. Telegram does not expose actual online presence to bots.";
+      }catch(error){
+        $("dashboardConnection").textContent="Unavailable";
+        $("statusLabel").textContent="UNKNOWN";
+        $("statusNote").textContent="Could not retrieve live bot status";
+        $("hint").textContent="Dashboard data could not be loaded. Check the server and dashboard credentials.";
+      }
+    }
+    refresh();setInterval(refresh,10000);
+  </script>
+</body>
+</html>
